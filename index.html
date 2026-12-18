@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor Mustafa  — Web Designer & UI/UX Creator</title>
+
+  <!-- Google Fonts: Anton, Dancing Script, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dancing+Script:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            script: ['"Dancing Script"', 'cursive'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            matte: '#070707',
+            surface: '#101010',
+            crimson: {
+              DEFAULT: '#c81e24',
+              dark: '#a81016',
+              deep: '#7a0c10',
+              glow: '#e5252c',
+            },
+            muted: '#9a9a9a',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Global base */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #070707;
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+
+    /* Subtle dark grain texture overlay */
+    .noise-overlay {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Massive background 'PORTFOLIO' text with vertical crimson fade */
+    .hero-bg-text {
+      font-family: 'Anton', sans-serif;
+      background: linear-gradient(180deg, #d8232a 0%, #9b1117 55%, #1c0405 98%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+      line-height: 0.85;
+      user-select: none;
+    }
+
+    /* Seamless portrait bottom blend mask */
+    .portrait-mask {
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 62%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 62%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    /* Subtle crimson glow behind hero portrait */
+    .hero-glow {
+      background: radial-gradient(circle, rgba(200, 30, 36, 0.34) 0%, rgba(122, 12, 16, 0.14) 45%, transparent 72%);
+    }
+
+    /* Quote Card deep crimson gradient */
+    .quote-card-bg {
+      background: linear-gradient(155deg, #5e0c10 0%, #2a0709 42%, #0e0404 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-card-bg::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(229, 37, 44, 0.28) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Skill Pill hover glow */
+    .skill-pill {
+      transition: all 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .skill-pill:hover {
+      border-color: #c81e24;
+      background: rgba(200, 30, 36, 0.14);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(200, 30, 36, 0.32);
+      transform: translateY(-2px);
+    }
+
+    /* Project card subtle hover lift */
+    .project-card .project-img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .project-card:hover .project-img {
+      transform: scale(1.06);
+    }
+
+    .project-card:hover .project-arrow {
+      transform: translateX(5px);
+      color: #c81e24;
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toast animation */
+    #toast {
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Modal animation */
+    #projectModal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #projectModal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #projectModalContent {
+      transform: scale(0.95) translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #projectModal.open #projectModalContent {
+      transform: scale(1) translateY(0);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased noise-overlay selection:bg-crimson selection:text-white">
+
+  <!-- ==================== 1. TOP BAR ==================== -->
+  <header id="topBar" class="sticky top-0 z-40 w-full transition-all duration-300 border-b border-transparent">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Left Role -->
+      <a href="#hero" class="flex flex-col leading-tight group">
+        <span class="text-[11px] sm:text-xs font-bold tracking-[0.2em] text-crimson uppercase">Web Designer</span>
+        <span class="text-[10px] sm:text-[11px] font-medium tracking-[0.18em] text-muted group-hover:text-white transition">Digital Creator</span>
+      </a>
+
+      <!-- Right Availability -->
+      <a href="#contact" class="flex items-center gap-2.5 text-[10px] sm:text-xs font-medium tracking-[0.18em] text-neutral-300 hover:text-white transition uppercase">
+        <span>Available for Freelance</span>
+        <!-- 4-point red sparkle SVG -->
+        <svg class="w-3.5 h-3.5 text-crimson shrink-0 animate-pulse" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section id="hero" class="relative w-full overflow-hidden pt-4 sm:pt-8 pb-12 lg:pb-0 border-b border-white/10">
+      <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 relative">
+        <!-- Massive Background PORTFOLIO Display Text -->
+        <div class="relative flex justify-center items-start pointer-events-none select-none z-0">
+          <h1 class="hero-bg-text text-[22vw] sm:text-[21vw] xl:text-[290px] w-full text-center tracking-tighter uppercase">
+            PORTFOLIO
+          </h1>
+        </div>
+
+        <!-- Subtle Red Radial Glow Behind Portrait -->
+        <div class="hero-glow absolute top-12 left-1/2 -translate-x-1/2 w-[320px] h-[320px] sm:w-[540px] sm:h-[540px] rounded-full blur-2xl pointer-events-none z-0"></div>
+
+        <!-- Overlapping Hero Content Grid -->
+        <div class="relative z-10 -mt-[16vw] sm:-mt-[17vw] lg:-mt-[215px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-end">
+          
+          <!-- LEFT COLUMN: Script Intro, Huge Name, Role, Bio -->
+          <div class="lg:col-span-4 pb-6 lg:pb-14 order-2 lg:order-1 reveal visible">
+            <p class="font-script text-3xl sm:text-4xl text-white/95 -mb-1 sm:-mb-2 ml-1">
+              Hello, I'm
+            </p>
+            <h2 class="font-display text-6xl sm:text-7xl xl:text-[82px] leading-[0.88] tracking-tight text-[#f5f5f5] uppercase">
+              Noor Mustafa<br />Jatoi
+            </h2>
+
+            <p class="mt-4 text-sm sm:text-base font-display tracking-[0.06em] text-crimson uppercase leading-snug">
+              Web Designer &amp;<br />UI/UX Creator
+            </p>
+
+            <p class="mt-4 text-xs sm:text-[13px] text-muted leading-relaxed max-w-xs">
+              I design and build stylish, user-focused web experiences that combine creativity with strategy. Passionate about clean design, smooth interactions, and details that make a difference.
+            </p>
+
+            <div class="mt-5 flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] text-neutral-300 uppercase">
+              <i class="fa-solid fa-globe text-crimson text-xs"></i>
+              <span>Available Worldwide</span>
+            </div>
+          </div>
+
+          <!-- CENTER COLUMN: Portrait Image -->
+          <div class="lg:col-span-4 flex justify-center items-end order-1 lg:order-2">
+            <div class="relative w-[280px] sm:w-[380px] lg:w-[440px] h-[360px] sm:h-[490px] lg:h-[570px]">
+              <img
+                src="./Smiling Young Man Portrait Cutout.png"
+                alt="Noor Mustafa Jatoi in a dark blazer"
+                onerror="this.src='https://placehold.co/600x800/101010/c81e24?text=Noor Mustafa+Jatoi'"
+                class="w-full h-full object-cover object-top grayscale-[35%] contrast-125 brightness-95 portrait-mask"
+              />
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Sparkle Tagline & Stacked Stats -->
+          <div class="lg:col-span-4 pb-8 lg:pb-14 flex flex-col lg:items-end justify-between gap-10 order-3 reveal visible">
+            <!-- Sparkle Tagline -->
+            <div class="flex items-center gap-3.5 max-w-[230px] lg:mb-12">
+              <div class="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+                </svg>
+              </div>
+              <p class="text-[11px] sm:text-xs text-neutral-300 leading-snug">
+                Turning ideas into powerful digital experiences.
+              </p>
+            </div>
+
+            <!-- 3 Stacked Stats with Animated Count-Up -->
+            <div class="grid grid-cols-3 lg:grid-cols-1 gap-4 lg:gap-5 w-full lg:w-auto lg:min-w-[190px]">
+              <div class="flex items-center gap-3">
+                <span class="font-display text-3xl sm:text-4xl text-crimson tracking-tight stat-num" data-target="3" data-suffix="+">3+</span>
+                <span class="text-[10px] font-semibold tracking-[0.14em] text-neutral-300 uppercase leading-tight">Years<br />Experience</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="font-display text-3xl sm:text-4xl text-crimson tracking-tight stat-num" data-target="40" data-suffix="+">40+</span>
+                <span class="text-[10px] font-semibold tracking-[0.14em] text-neutral-300 uppercase leading-tight">Projects<br />Completed</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="font-display text-3xl sm:text-4xl text-crimson tracking-tight stat-num" data-target="20" data-suffix="+">20+</span>
+                <span class="text-[10px] font-semibold tracking-[0.14em] text-neutral-300 uppercase leading-tight">Happy<br />Clients</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SELECTED PROJECTS SECTION ==================== -->
+    <section id="projects" class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-20 border-b border-white/10">
+      <!-- Header Row -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+        <h2 class="font-display text-2xl sm:text-3xl tracking-wide text-white uppercase">
+          Selected Projects
+        </h2>
+        <button id="viewAllBtn" class="inline-flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-neutral-300 hover:text-crimson uppercase transition cursor-pointer self-start sm:self-auto">
+          <span>View All Projects</span>
+          <i class="fa-solid fa-arrow-right-long text-sm"></i>
+        </button>
+      </div>
+
+      <!-- 3-Column Project Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        
+        <!-- Project 01: VELOCE BIKES -->
+        <article class="project-card cursor-pointer group reveal" data-project="veloce">
+          <div class="relative aspect-[16/10] bg-surface border border-white/10 overflow-hidden mb-4">
+            <img
+              src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=900&q=80"
+              alt="Veloce Bikes E-Commerce Website"
+              onerror="this.src='https://placehold.co/800x500/0f0f0f/c81e24?text=VELOCE+BIKES'"
+              class="project-img w-full h-full object-cover brightness-75 contrast-125"
+            />
+            <!-- Editorial Mockup Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-[8px] tracking-[0.2em] text-white/70 uppercase">
+                <span>Veloce</span>
+                <span>Bikes &bull; Gear &bull; Shop</span>
+              </div>
+              <div>
+                <p class="font-display text-2xl sm:text-3xl text-white leading-none tracking-tight">VELOCE<br /><span class="text-crimson text-xl">BICYCLE</span></p>
+                <p class="text-[9px] text-neutral-300 tracking-widest uppercase mt-1.5">Ride Beyond Limits</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-xl text-crimson">01</span>
+              <div>
+                <h3 class="text-sm font-bold tracking-wider text-white uppercase group-hover:text-crimson transition">Veloce Bikes</h3>
+                <p class="text-[10px] tracking-[0.14em] text-muted uppercase">E-Commerce Website</p>
+              </div>
+            </div>
+            <i class="project-arrow fa-solid fa-arrow-right-long text-neutral-400 transition-transform duration-300"></i>
+          </div>
+        </article>
+
+        <!-- Project 02: WOODCRAFT -->
+        <article class="project-card cursor-pointer group reveal" data-project="woodcraft" style="transition-delay: 80ms;">
+          <div class="relative aspect-[16/10] bg-[#e9e3d9] border border-white/10 overflow-hidden mb-4">
+            <img
+              src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=80"
+              alt="Woodcraft Furniture Website"
+              onerror="this.src='https://placehold.co/800x500/e9e3d9/101010?text=WOODCRAFT'"
+              class="project-img w-full h-full object-cover"
+            />
+            <!-- Editorial Mockup Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-r from-[#f3efe8]/90 via-[#f3efe8]/40 to-transparent p-5 flex flex-col justify-between text-[#1a1816]">
+              <div class="flex items-center justify-between text-[8px] font-bold tracking-[0.2em] uppercase opacity-75">
+                <span>Woodcraft</span>
+                <span>Catalog</span>
+              </div>
+              <div>
+                <p class="font-serif text-xl sm:text-2xl font-bold leading-tight">Timeless<br />Crafted<br />Furniture</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-xl text-crimson">02</span>
+              <div>
+                <h3 class="text-sm font-bold tracking-wider text-white uppercase group-hover:text-crimson transition">Woodcraft</h3>
+                <p class="text-[10px] tracking-[0.14em] text-muted uppercase">Furniture Website</p>
+              </div>
+            </div>
+            <i class="project-arrow fa-solid fa-arrow-right-long text-neutral-400 transition-transform duration-300"></i>
+          </div>
+        </article>
+
+        <!-- Project 03: URBANIC -->
+        <article class="project-card cursor-pointer group reveal" data-project="urbanic" style="transition-delay: 160ms;">
+          <div class="relative aspect-[16/10] bg-surface border border-white/10 overflow-hidden mb-4">
+            <img
+              src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80"
+              alt="Urbanic Fashion Magazine"
+              onerror="this.src='https://placehold.co/800x500/120808/c81e24?text=URBANIC'"
+              class="project-img w-full h-full object-cover object-top brightness-85"
+            />
+            <!-- Editorial Mockup Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-[8px] tracking-[0.2em] text-white/75 uppercase">
+                <span>Urbanic</span>
+                <span>Issue 09</span>
+              </div>
+              <div>
+                <p class="font-display text-2xl sm:text-3xl text-white leading-[0.95] uppercase">Stay<br />Ahead<br />In Style</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-xl text-crimson">03</span>
+              <div>
+                <h3 class="text-sm font-bold tracking-wider text-white uppercase group-hover:text-crimson transition">Urbanic</h3>
+                <p class="text-[10px] tracking-[0.14em] text-muted uppercase">Fashion Magazine</p>
+              </div>
+            </div>
+            <i class="project-arrow fa-solid fa-arrow-right-long text-neutral-400 transition-transform duration-300"></i>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ==================== 4. 3-COLUMN INFO GRID ==================== -->
+    <section class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-20 border-b border-white/10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-0">
+        
+        <!-- COLUMN 1: EDUCATION & SKILLS -->
+        <div class="lg:col-span-4 lg:pr-10 lg:border-r lg:border-white/10 reveal">
+          <h2 class="font-display text-2xl tracking-wide text-white uppercase mb-8">
+            Education &amp; Skills
+          </h2>
+
+          <!-- Education -->
+          <div class="mb-10">
+            <h3 class="text-[11px] font-bold tracking-[0.2em] text-crimson uppercase mb-5">
+              Education
+            </h3>
+            <div class="space-y-5">
+              <div class="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
+                <div>
+                  <h4 class="text-sm font-semibold text-white">B.Sc. in Computer Science</h4>
+                  <p class="text-xs text-muted mt-1">Latif University</p>
+                </div>
+                <span class="text-[11px] font-bold text-crimson whitespace-nowrap">2020 – 2024</span>
+              </div>
+
+              <div class="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
+                <div>
+                  <h4 class="text-sm font-semibold text-white">UI/UX Design Certification</h4>
+                  <p class="text-xs text-muted mt-1">Google Career Certificates</p>
+                </div>
+                <span class="text-[11px] font-bold text-crimson whitespace-nowrap">2023</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills Pills -->
+          <div>
+            <h3 class="text-[11px] font-bold tracking-[0.2em] text-crimson uppercase mb-4">
+              Skills
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">Web Design</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">UI/UX Design</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">Figma</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">Adobe XD</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">Photoshop</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">CorelDraw</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">Inpage</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">Adobe Illustrator</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">C programming</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">Office Automation</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">HTML/CSS</span>
+              <span class="skill-pill px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-neutral-200 uppercase">JavaScript</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 2: WORK PROCESS -->
+        <div class="lg:col-span-5 lg:px-10 reveal" style="transition-delay: 80ms;">
+          <h2 class="font-display text-2xl tracking-wide text-white uppercase mb-8">
+            Work Process
+          </h2>
+
+          <div class="relative space-y-6">
+            <!-- Thin vertical connecting line -->
+            <div class="absolute left-[46px] top-4 bottom-4 w-px bg-white/15"></div>
+
+            <!-- Step 01 -->
+            <div class="relative flex items-start gap-4">
+              <span class="font-display text-base text-crimson w-6 pt-2 shrink-0">01</span>
+              <div class="relative z-10 w-9 h-9 rounded-full bg-surface border border-white/20 flex items-center justify-center text-white shrink-0">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold tracking-[0.16em] text-crimson uppercase">Discover</h3>
+                <p class="text-xs text-muted mt-1 leading-relaxed">Understanding goals, audience, and project requirements.</p>
+              </div>
+            </div>
+
+            <!-- Step 02 -->
+            <div class="relative flex items-start gap-4">
+              <span class="font-display text-base text-crimson w-6 pt-2 shrink-0">02</span>
+              <div class="relative z-10 w-9 h-9 rounded-full bg-surface border border-white/20 flex items-center justify-center text-white shrink-0">
+                <i class="fa-regular fa-lightbulb text-xs"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold tracking-[0.16em] text-crimson uppercase">Ideate</h3>
+                <p class="text-xs text-muted mt-1 leading-relaxed">Planning, wireframing, and creating the right concept.</p>
+              </div>
+            </div>
+
+            <!-- Step 03 -->
+            <div class="relative flex items-start gap-4">
+              <span class="font-display text-base text-crimson w-6 pt-2 shrink-0">03</span>
+              <div class="relative z-10 w-9 h-9 rounded-full bg-surface border border-white/20 flex items-center justify-center text-white shrink-0">
+                <i class="fa-solid fa-pen-nib text-xs"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold tracking-[0.16em] text-crimson uppercase">Design</h3>
+                <p class="text-xs text-muted mt-1 leading-relaxed">Crafting visual design with a focus on user experience.</p>
+              </div>
+            </div>
+
+            <!-- Step 04 -->
+            <div class="relative flex items-start gap-4">
+              <span class="font-display text-base text-crimson w-6 pt-2 shrink-0">04</span>
+              <div class="relative z-10 w-9 h-9 rounded-full bg-surface border border-white/20 flex items-center justify-center text-white shrink-0">
+                <i class="fa-solid fa-code text-xs"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold tracking-[0.16em] text-crimson uppercase">Develop</h3>
+                <p class="text-xs text-muted mt-1 leading-relaxed">Building fast, responsive, and high-performing websites.</p>
+              </div>
+            </div>
+
+            <!-- Step 05 -->
+            <div class="relative flex items-start gap-4">
+              <span class="font-display text-base text-crimson w-6 pt-2 shrink-0">05</span>
+              <div class="relative z-10 w-9 h-9 rounded-full bg-surface border border-white/20 flex items-center justify-center text-white shrink-0">
+                <i class="fa-regular fa-paper-plane text-xs"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold tracking-[0.16em] text-crimson uppercase">Deliver</h3>
+                <p class="text-xs text-muted mt-1 leading-relaxed">Testing, optimizing, and launching with perfection.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 3: CRIMSON QUOTE CARD -->
+        <div class="lg:col-span-3 reveal" style="transition-delay: 160ms;">
+          <div class="quote-card-bg h-full p-8 sm:p-9 border border-crimson/30 flex flex-col justify-between min-h-[380px]">
+            <div>
+              <div class="font-display text-6xl text-crimson leading-none mb-2">&ldquo;</div>
+              <blockquote class="text-lg sm:text-xl font-medium text-white leading-snug">
+                Good design is not just how it looks, but how it works.
+              </blockquote>
+              <p class="font-script text-4xl text-white/95 mt-6">
+                Noor Mustafa
+              </p>
+            </div>
+
+            <div class="pt-10 mt-auto">
+              <p class="text-[11px] font-bold tracking-[0.18em] text-neutral-200 uppercase leading-relaxed">
+                Let's create<br />something great<br />together.
+              </p>
+              <div class="mt-3">
+                <svg class="w-4 h-4 text-crimson" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 5. FOOTER / CONTACT SECTION ==================== -->
+    <footer id="contact" class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- LEFT: Large CTA -->
+        <div class="lg:col-span-4 space-y-5 reveal">
+          <div class="relative inline-block">
+            <h2 class="font-display text-4xl sm:text-5xl text-white uppercase leading-[0.95] tracking-tight">
+              Let's Work<br />Together
+            </h2>
+            <svg class="absolute -right-7 top-4 w-5 h-5 text-crimson" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+            </svg>
+          </div>
+
+          <p class="text-xs sm:text-[13px] text-muted leading-relaxed max-w-xs">
+            I'm currently open for new projects and collaborations. Let's create something amazing that drives results.
+          </p>
+
+          <button id="copyEmailCta" class="inline-flex items-center gap-3.5 group pt-2 cursor-pointer">
+            <span class="w-10 h-10 rounded-full border border-crimson/60 bg-crimson/10 flex items-center justify-center text-crimson group-hover:bg-crimson group-hover:text-white transition">
+              <i class="fa-solid fa-arrow-right text-sm"></i>
+            </span>
+            <span class="text-[11px] font-bold tracking-[0.18em] text-crimson uppercase group-hover:text-white transition">
+              Available for Freelance
+            </span>
+          </button>
+        </div>
+
+        <!-- CENTER: Contact Details List -->
+        <div class="lg:col-span-4 space-y-4 reveal" style="transition-delay: 80ms;">
+          <!-- Email (Click to Copy) -->
+          <button id="emailRow" class="w-full flex items-center gap-4 pb-3 border-b border-white/10 group text-left cursor-pointer">
+            <span class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-neutral-300 group-hover:border-crimson group-hover:text-crimson transition shrink-0">
+              <i class="fa-regular fa-envelope text-sm"></i>
+            </span>
+            <span class="text-sm text-neutral-200 group-hover:text-white transition">nmeditz469@gmail.com</span>
+            <i class="fa-regular fa-copy text-xs text-muted ml-auto opacity-0 group-hover:opacity-100 transition"></i>
+          </button>
+
+          <!-- Website -->
+          <a href="https://webcode-one.vercel.app/" class="flex items-center gap-4 pb-3 border-b border-white/10 group">
+            <span class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-neutral-300 group-hover:border-crimson group-hover:text-crimson transition shrink-0">
+              <i class="fa-solid fa-globe text-sm"></i>
+            </span>
+            <span class="text-sm text-neutral-200 group-hover:text-white transition">webcode-one.vercel.app</span>
+          </a>
+
+          <!-- Phone -->
+          <a href="tel:+ 923101391632" class="flex items-center gap-4 pb-3 border-b border-white/10 group">
+            <span class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-neutral-300 group-hover:border-crimson group-hover:text-crimson transition shrink-0">
+              <i class="fa-solid fa-phone text-sm"></i>
+            </span>
+            <span class="text-sm text-neutral-200 group-hover:text-white transition">+ 923101391632</span>
+          </a>
+
+          <!-- Location -->
+          <div class="flex items-center gap-4">
+            <span class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-neutral-300 shrink-0">
+              <i class="fa-solid fa-location-dot text-sm"></i>
+            </span>
+            <span class="text-sm text-neutral-200">Pir Jo Goth Sindhi Pakistan</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: Sleek Dark Laptop Mockup Visual -->
+        <div class="lg:col-span-4 flex justify-center lg:justify-end reveal" style="transition-delay: 160ms;">
+          <div class="relative w-full max-w-sm">
+            <!-- Laptop Frame -->
+            <div class="bg-[#141414] border border-white/15 rounded-t-xl p-2 shadow-2xl">
+              <div class="aspect-[16/10] bg-[#080808] rounded-sm overflow-hidden relative flex flex-col justify-between p-5">
+                <div class="absolute inset-0 bg-gradient-to-br from-crimson/25 via-transparent to-black pointer-events-none"></div>
+                <div class="relative z-10 flex items-center justify-between text-[8px] tracking-[0.2em] text-neutral-400 uppercase">
+                  <span>Noor Mustafa</span>
+                  <span class="text-crimson">&bull; Live</span>
+                </div>
+                <div class="relative z-10">
+                  <p class="font-display text-2xl sm:text-3xl leading-[0.95] text-white uppercase">
+                    We<br />Design<br /><span class="text-crimson">Digital</span><br />Experiences
+                  </p>
+                </div>
+                <div class="relative z-10 h-0.5 w-16 bg-crimson"></div>
+              </div>
+            </div>
+            <!-- Laptop Base -->
+            <div class="h-3 bg-gradient-to-b from-[#2b2b2b] to-[#111] rounded-b-lg mx-[-6px] border-t border-white/10"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Subtle Copyright Row -->
+      <div class="mt-14 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-muted">
+        <p>&copy; <span id="year"></span> Noor Mustafa Jatoi. All rights reserved.</p>
+        <p class="tracking-[0.15em] uppercase">Designed with precision</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== PROJECT DETAIL MODAL ==================== -->
+  <div id="projectModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md">
+    <div id="projectModalContent" class="w-full max-w-2xl bg-surface border border-white/15 p-6 sm:p-8 relative shadow-2xl">
+      <button id="closeModalBtn" aria-label="Close modal" class="absolute top-5 right-5 w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-neutral-300 hover:border-crimson hover:text-crimson transition cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <p id="modalCategory" class="text-[11px] font-bold tracking-[0.2em] text-crimson uppercase mb-1"></p>
+      <h3 id="modalTitle" class="font-display text-3xl sm:text-4xl text-white uppercase mb-4"></h3>
+
+      <div class="aspect-[16/9] w-full overflow-hidden border border-white/10 mb-5 bg-matte">
+        <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+
+      <p id="modalDesc" class="text-sm text-neutral-300 leading-relaxed mb-6"></p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-white/10 pt-5 text-xs">
+        <div>
+          <span class="block text-muted uppercase tracking-wider mb-1">Role</span>
+          <span id="modalRole" class="font-semibold text-white"></span>
+        </div>
+        <div>
+          <span class="block text-muted uppercase tracking-wider mb-1">Year</span>
+          <span id="modalYear" class="font-semibold text-white"></span>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <span class="block text-muted uppercase tracking-wider mb-1">Tech Stack</span>
+          <span id="modalTech" class="font-semibold text-white"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 bg-surface border border-crimson/60 px-5 py-3.5 flex items-center gap-3 shadow-[0_0_25px_rgba(200,30,36,0.35)]">
+    <span class="w-6 h-6 rounded-full bg-crimson/20 text-crimson flex items-center justify-center text-xs">
+      <i class="fa-solid fa-check"></i>
+    </span>
+    <span id="toastText" class="text-xs sm:text-sm font-medium text-white"></span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Footer year
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // Sticky Header backdrop blur on scroll
+      const topBar = document.getElementById('topBar');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 30) {
+          topBar.classList.add('bg-matte/80', 'backdrop-blur-md', 'border-white/10');
+          topBar.classList.remove('border-transparent');
+        } else {
+          topBar.classList.remove('bg-matte/80', 'backdrop-blur-md', 'border-white/10');
+          topBar.classList.add('border-transparent');
+        }
+      });
+
+      // Scroll-triggered fade-up reveals
+      const reveals = document.querySelectorAll('.reveal');
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      reveals.forEach((el) => revealObserver.observe(el));
+
+      // Animated count-up for hero stats
+      const statNums = document.querySelectorAll('.stat-num');
+      statNums.forEach((el) => {
+        const target = parseInt(el.getAttribute('data-target'), 10);
+        const suffix = el.getAttribute('data-suffix') || '';
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 30));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            el.textContent = `${target}${suffix}`;
+            clearInterval(timer);
+          } else {
+            el.textContent = `${current}${suffix}`;
+          }
+        }, 45);
+      });
+
+      // Toast helper
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      let toastTimer;
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+      }
+
+      // Click-to-copy email (using execCommand for iFrame compatibility)
+      function copyEmail() {
+        const email = 'nmeditz469@gmail.com';
+        const tempInput = document.createElement('input');
+        tempInput.value = email;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Email copied: nmeditz469@gmail.com');
+      }
+
+      document.getElementById('emailRow').addEventListener('click', copyEmail);
+      document.getElementById('copyEmailCta').addEventListener('click', copyEmail);
+      document.getElementById('viewAllBtn').addEventListener('click', () => {
+        showToast('Showing featured projects — click any card for details.');
+      });
+
+      // Project Modal Data & Logic
+      const projectsData = {
+        veloce: {
+          title: 'Veloce Bikes',
+          category: '01 — E-Commerce Website',
+          role: 'UI/UX & Frontend Dev',
+          year: '2025',
+          tech: 'Webflow, GSAP, JS',
+          img: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=900&q=80',
+          desc: 'A high-contrast dark e-commerce experience for a bespoke carbon road bicycle brand. Features smooth parallax transitions, interactive bike configurator specs, and a streamlined checkout flow.',
+        },
+        woodcraft: {
+          title: 'Woodcraft',
+          category: '02 — Furniture Website',
+          role: 'Lead Web Designer',
+          year: '2024',
+          tech: 'Figma, Framer, CSS',
+          img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=80',
+          desc: 'Minimalist warm editorial storefront crafted for an artisan furniture studio. Focuses on airy typography, tactile product photography, and calm spatial hierarchy.',
+        },
+        urbanic: {
+          title: 'Urbanic',
+          category: '03 — Fashion Magazine',
+          role: 'Creative Director',
+          year: '2025',
+          tech: 'HTML/CSS, GSAP, JS',
+          img: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+          desc: 'A bold digital fashion magazine blending high-fashion lookbooks with kinetic typography, smooth page reveals, and curated editorial storytelling.',
+        },
+      };
+
+      const modal = document.getElementById('projectModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      document.querySelectorAll('.project-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.getAttribute('data-project');
+          const data = projectsData[key];
+          if (!data) return;
+
+          document.getElementById('modalTitle').textContent = data.title;
+          document.getElementById('modalCategory').textContent = data.category;
+          document.getElementById('modalRole').textContent = data.role;
+          document.getElementById('modalYear').textContent = data.year;
+          document.getElementById('modalTech').textContent = data.tech;
+          document.getElementById('modalDesc').textContent = data.desc;
+          document.getElementById('modalImage').src = data.img;
+          document.getElementById('modalImage').alt = data.title;
+
+          modal.classList.add('open');
+        });
+      });
+
+      function closeModal() {
+        modal.classList.remove('open');
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+    });
+  </script>
+</body>
+</html>
